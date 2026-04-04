@@ -1,0 +1,137 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/common/prisma/generated"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+model FoodTypes {
+  id        Int       @id @default(autoincrement())
+  typeName  String?   @db.VarChar(255)
+  deletedBy Int       @default(0)
+  isDeleted Boolean   @default(false)
+  deletedAt DateTime? @db.Timestamp(0)
+  createdAt DateTime  @default(now()) @db.Timestamp(0)
+  updatedAt DateTime  @default(now()) @db.Timestamp(0)
+  Foods     Foods[]
+}
+
+model Foods {
+  id        Int        @id @default(autoincrement())
+  foodName  String?    @db.VarChar(255)
+  image     String?    @db.VarChar(255)
+  price     Float?     @db.Float
+  desc      String?    @db.VarChar(255)
+  typeId    Int?
+  deletedBy Int        @default(0)
+  isDeleted Boolean    @default(false)
+  deletedAt DateTime?  @db.Timestamp(0)
+  createdAt DateTime   @default(now()) @db.Timestamp(0)
+  updatedAt DateTime   @default(now()) @db.Timestamp(0)
+  FoodTypes FoodTypes? @relation(fields: [typeId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "Foods_ibfk_1")
+  Orders    Orders[]
+  SubFoods  SubFoods[]
+
+  @@index([typeId], map: "typeId")
+}
+
+model LikeRes {
+  id          Int          @id @default(autoincrement())
+  userId      Int?
+  resId       Int?
+  dateLike    DateTime?    @db.DateTime(0)
+  isLike      Boolean?     @default(false)
+  deletedBy   Int          @default(0)
+  isDeleted   Boolean      @default(false)
+  deletedAt   DateTime?    @db.Timestamp(0)
+  createdAt   DateTime     @default(now()) @db.Timestamp(0)
+  updatedAt   DateTime     @default(now()) @db.Timestamp(0)
+  Users       Users?       @relation(fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "LikeRes_ibfk_1")
+  Restaurants Restaurants? @relation(fields: [resId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "LikeRes_ibfk_2")
+
+  @@index([resId], map: "resId")
+  @@index([userId], map: "userId")
+}
+
+model Orders {
+  id        Int       @id @default(autoincrement())
+  userId    Int?
+  foodId    Int?
+  amount    Int?
+  code      String?   @db.VarChar(255)
+  arrSubId  String?   @db.VarChar(255)
+  deletedBy Int       @default(0)
+  isDeleted Boolean   @default(false)
+  deletedAt DateTime? @db.Timestamp(0)
+  createdAt DateTime  @default(now()) @db.Timestamp(0)
+  updatedAt DateTime  @default(now()) @db.Timestamp(0)
+  Users     Users?    @relation(fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "Orders_ibfk_1")
+  Foods     Foods?    @relation(fields: [foodId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "Orders_ibfk_2")
+
+  @@index([foodId], map: "foodId")
+  @@index([userId], map: "userId")
+}
+
+model RateRes {
+  id          Int          @id @default(autoincrement())
+  userId      Int?
+  resId       Int?
+  amount      Int?
+  dateRate    DateTime?    @db.DateTime(0)
+  deletedBy   Int          @default(0)
+  isDeleted   Boolean      @default(false)
+  deletedAt   DateTime?    @db.Timestamp(0)
+  createdAt   DateTime     @default(now()) @db.Timestamp(0)
+  updatedAt   DateTime     @default(now()) @db.Timestamp(0)
+  Users       Users?       @relation(fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "RateRes_ibfk_1")
+  Restaurants Restaurants? @relation(fields: [resId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "RateRes_ibfk_2")
+
+  @@index([resId], map: "resId")
+  @@index([userId], map: "userId")
+}
+
+model Restaurants {
+  id        Int       @id @default(autoincrement())
+  resName   String?   @db.VarChar(255)
+  image     String?   @db.VarChar(255)
+  desc      String?   @db.VarChar(255)
+  deletedBy Int       @default(0)
+  isDeleted Boolean   @default(false)
+  deletedAt DateTime? @db.Timestamp(0)
+  createdAt DateTime  @default(now()) @db.Timestamp(0)
+  updatedAt DateTime  @default(now()) @db.Timestamp(0)
+  LikeRes   LikeRes[]
+  RateRes   RateRes[]
+}
+
+model SubFoods {
+  id        Int       @id @default(autoincrement())
+  subName   String?   @db.VarChar(255)
+  subPrice  Float?    @db.Float
+  foodId    Int?
+  deletedBy Int       @default(0)
+  isDeleted Boolean   @default(false)
+  deletedAt DateTime? @db.Timestamp(0)
+  createdAt DateTime  @default(now()) @db.Timestamp(0)
+  updatedAt DateTime  @default(now()) @db.Timestamp(0)
+  Foods     Foods?    @relation(fields: [foodId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "SubFoods_ibfk_1")
+
+  @@index([foodId], map: "foodId")
+}
+
+model Users {
+  id        Int       @id @default(autoincrement())
+  fullName  String?   @db.VarChar(255)
+  email     String?   @db.VarChar(255)
+  password  String?   @db.VarChar(255)
+  deletedBy Int       @default(0)
+  isDeleted Boolean   @default(false)
+  deletedAt DateTime? @db.Timestamp(0)
+  createdAt DateTime  @default(now()) @db.Timestamp(0)
+  updatedAt DateTime  @default(now()) @db.Timestamp(0)
+  LikeRes   LikeRes[]
+  Orders    Orders[]
+  RateRes   RateRes[]
+}
